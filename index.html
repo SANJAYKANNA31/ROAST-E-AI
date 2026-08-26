@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roast E AI | Your personal roast bot</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+    :root {
+      --ink: #172126;
+      --muted: #687176;
+      --paper: #fffaf4;
+      --cream: #f5eadb;
+      --coral: #ff6b5f;
+      --coral-dark: #de4e48;
+      --yellow: #ffd166;
+      --mint: #b7e4d1;
+      --line: #eadbcb;
+      --shadow: 0 24px 70px rgba(79, 51, 31, .15);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      background: #f8eee2;
+      background-image: radial-gradient(rgba(23, 33, 38, .07) 1px, transparent 1px), linear-gradient(125deg, #fff8ef 0%, #f6e9dc 53%, #d5eee1 100%);
+      background-size: 17px 17px, 100% 100%;
+    }
+
+    .app-shell { max-width: 1180px; min-height: 100vh; margin: auto; padding: 28px 24px; display: flex; flex-direction: column; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0; }
+    .logo { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--coral); box-shadow: 4px 4px 0 var(--ink); font-size: 21px; }
+    .reset-btn { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; color: var(--ink); background: rgba(255, 250, 244, .7); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .reset-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+
+    main { flex: 1; display: grid; grid-template-columns: .78fr 1.22fr; gap: 32px; align-items: center; }
+    .intro { padding: 20px 0; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; color: var(--coral-dark); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 25px; height: 3px; background: var(--coral); }
+    h1 { max-width: 520px; margin: 18px 0 16px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(44px, 6vw, 75px); line-height: .98; letter-spacing: 0; }
+    h1 em { color: var(--coral); font-style: normal; }
+    .subtitle { max-width: 430px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
+    .stats { display: flex; gap: 30px; margin-top: 35px; }
+    .stat strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 25px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .stamp { display: inline-block; margin-top: 39px; padding: 8px 12px; border: 2px solid var(--ink); color: var(--ink); font-size: 11px; font-weight: 700; transform: rotate(-3deg); }
+
+    .chat-card { min-height: 610px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(23, 33, 38, .12); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
+    .chat-header { display: flex; align-items: center; gap: 12px; padding: 19px 22px; border-bottom: 1px solid var(--line); background: #fffdf9; }
+    .avatar { position: relative; width: 43px; height: 43px; display: grid; place-items: center; border-radius: 11px; color: var(--ink); background: var(--yellow); font-size: 22px; }
+    .avatar::after { content: ''; position: absolute; right: -4px; bottom: -3px; width: 10px; height: 10px; border: 2px solid var(--paper); border-radius: 50%; background: #63bb86; }
+    .bot-name { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; }
+    .bot-status { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .bot-tag { margin-left: auto; padding: 6px 9px; border-radius: 5px; color: var(--coral-dark); background: #fff0eb; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+
+    .messages { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 22px 14px; }
+    .message-row { display: flex; gap: 9px; margin-bottom: 18px; animation: rise .35s ease both; }
+    .message-row.user { justify-content: flex-end; }
+    .mini-avatar { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 7px; background: var(--yellow); font-size: 13px; }
+    .bubble { max-width: 78%; padding: 12px 15px; border-radius: 4px 14px 14px 14px; color: var(--ink); background: #f2e6d8; font-size: 14px; line-height: 1.45; }
+    .user .bubble { border-radius: 14px 4px 14px 14px; color: white; background: var(--coral); }
+    .time { margin: 5px 5px 0; color: #a29a91; font-size: 10px; }
+    .user .time { text-align: right; }
+    .typing { display: none; align-items: center; gap: 4px; width: fit-content; margin: 0 0 16px 34px; padding: 11px 13px; border-radius: 4px 14px 14px 14px; background: #f2e6d8; }
+    .typing.show { display: flex; }
+    .typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+
+    .composer-area { padding: 15px 18px 18px; border-top: 1px solid var(--line); background: #fffdf9; }
+    .quick-replies { display: flex; gap: 7px; overflow-x: auto; margin-bottom: 13px; scrollbar-width: none; }
+    .quick-replies::-webkit-scrollbar { display: none; }
+    .quick { flex: 0 0 auto; padding: 8px 11px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
+    .quick:hover { color: var(--ink); border-color: var(--coral); background: #fff3ed; }
+    .heat-control { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .heat-control > span { margin-right: 3px; text-transform: uppercase; letter-spacing: .8px; }
+    .heat { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
+    .heat:hover, .heat.active { border-color: var(--ink); color: var(--ink); background: var(--yellow); }
+    .composer { display: flex; align-items: center; gap: 9px; padding: 6px 7px 6px 14px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+    #message-input { flex: 1; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 13px; }
+    #send-btn { width: 37px; height: 37px; border: 0; border-radius: 8px; color: white; background: var(--coral); font-size: 18px; cursor: pointer; }
+    #send-btn:hover { background: var(--coral-dark); }
+    .fine-print { margin: 9px 2px 0; color: #a29a91; font-size: 10px; text-align: center; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes blink { 0%, 80%, 100% { opacity: .3; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
+    @media (max-width: 820px) { .app-shell { padding: 20px 16px; } main { grid-template-columns: 1fr; gap: 14px; align-items: start; } .intro { padding: 10px 0 18px; } h1 { max-width: 600px; font-size: 50px; } .subtitle { font-size: 15px; } .stats, .stamp { display: none; } .chat-card { min-height: 570px; } }
+    @media (max-width: 450px) { header { margin-bottom: 14px; } .bot-tag { display: none; } h1 { font-size: 42px; } .chat-card { min-height: 560px; } .bubble { max-width: 87%; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand"><div class="logo">✦</div> ROAST E AI</div>
+      <button class="reset-btn" id="reset-btn" type="button">↻ New roast</button>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Your personal roast machine</div>
+        <h1>Bring the<br><em>burn.</em></h1>
+        <p class="subtitle">Drop a situation, a hot take, or a name. Roast E AI serves a fresh, playful comeback every time.</p>
+        <div class="stats"><div class="stat"><strong>∞</strong><span>fresh roasts</span></div><div class="stat"><strong>3</strong><span>heat levels</span></div><div class="stat"><strong>0%</strong><span>boring replies</span></div></div>
+        <div class="stamp">CERTIFIED COMEBACK ENGINE</div>
+      </section>
+
+      <section class="chat-card" aria-label="Roast E AI chatbot">
+        <div class="chat-header"><div class="avatar">🔥</div><div><div class="bot-name">Roast E AI</div><div class="bot-status">online · professionally unserious</div></div><div class="bot-tag">fresh burns</div></div>
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="message-row"><div class="mini-avatar">🔥</div><div><div class="bubble">Welcome to the roast kitchen. Give me a situation, opinion, or person and I’ll plate up a fresh comeback.</div><div class="time">now</div></div></div>
+          <div class="message-row"><div class="mini-avatar">🔥</div><div><div class="bubble">Choose your heat, then ask anything. I keep it clever, playful, and far away from genuinely cruel.</div><div class="time">now</div></div></div>
+          <div class="typing" id="typing"><i></i><i></i><i></i></div>
+        </div>
+        <div class="composer-area">
+          <div class="quick-replies"><button class="quick" type="button">Roast my bad take</button><button class="quick" type="button">Roast my ex</button><button class="quick" type="button">Make my friend laugh</button></div>
+          <div class="heat-control" aria-label="Roast intensity"><span>Heat</span><button class="heat active" data-heat="mild" type="button">Mild</button><button class="heat" data-heat="spicy" type="button">Spicy</button><button class="heat" data-heat="nuclear" type="button">Nuclear</button></div>
+          <form class="composer" id="chat-form"><input id="message-input" autocomplete="off" placeholder="Give me something to roast..." aria-label="Chat message"><button id="send-btn" type="submit" aria-label="Send message">➤</button></form>
+          <div class="fine-print">Powered by wit, snacks &amp; questionable optimism</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const responses = [
+      { words: ['not you', 'it’s not you', 'its not you'], replies: ['Ah, the classic “it’s not you.” Translation: it is definitely someone’s fault, but they would like to leave the meeting early. You deserve a clearer sentence.', '“It’s not you” is the breakup version of a company saying “we are a family.” Vague, suspicious, and probably followed by paperwork.', 'They said it is not you? Great. Then you can return all the blame to the sender with complimentary shipping.'] },
+      { words: ['text', 'message', 'call', 'contact'], replies: ['Put the phone down. Slowly. Excellent. Now text your best friend instead: “Please stop me from making a plot twist.”', 'Before texting them, ask yourself: would future-you enjoy reading this? Future-you just shook their head and hid the phone.', 'Your thumbs want closure, but your dignity wants snacks. Let dignity win this round.'] },
+      { words: ['roast', 'ex', 'hate', 'angry'], replies: ['Your ex has the emotional range of a loading spinner and the communication skills of a haunted printer. There. A small serving of truth.', 'Your ex is proof that confidence can exist without a software update. Please do not reinstall.', 'I would roast them harder, but apparently life already assigned them the personality of a damp napkin.'] },
+      { words: ['miss', 'sad', 'cry', 'hurt', 'love'], replies: ['Missing someone is not a sign you should go back. It is your brain replaying the highlight reel and aggressively deleting the bloopers.', 'Your heart is buffering. Give it time; even the most dramatic loading screen eventually finishes.', 'You can miss them and still know they were not good for you. Both facts can sit at the same table without fighting.'] },
+      { words: ['why', 'reason', 'happened'], replies: ['Because apparently two people can share memories, passwords, and a food order, but not a five-minute honest conversation. Humans are an ambitious species.', 'The official reason is “complicated.” The unofficial reason is usually three red flags in a trench coat.', 'Sometimes the explanation is simply that they were not ready for the excellent person standing in front of them. Their loss, your paperwork.'] },
+      { words: ['hello', 'hi', 'hey'], replies: ['Hello, gorgeous survivor. Your ex may have left, but your excellent taste in chatbots remains.', 'Hey there. Welcome to the emotional airport, where your ex is delayed indefinitely and your snacks are on time.', 'Hi. I have arrived with jokes, questionable wisdom, and zero interest in your ex’s excuses.'] }
+    ];
+    const fallback = ['That sounds emotionally expensive. I prescribe water, a snack, and absolutely no detective work on their social media.', 'Interesting. I have reviewed the evidence and concluded: your ex fumbled. Please invoice them for the character development.', 'I hear you. On a scale from “fine” to “made a playlist about it,” where are we today?', 'Your feelings are valid. Your urge to send a 2 a.m. paragraph is valid too, but we are choosing growth and leaving it in drafts.'];
+    const heatLines = {
+      mild: ['Respectfully,', 'With affection,', 'A gentle observation:'],
+      spicy: ['With absolutely no malice but several facts,', 'Please alert the group chat:', 'The evidence is getting loud:'],
+      nuclear: ['I say this with the confidence of a fire alarm:', 'The court of public opinion has ruled:', 'Deploying the emergency level of honesty:']
+    };
+    const messages = document.querySelector('#messages');
+    const input = document.querySelector('#message-input');
+    const typing = document.querySelector('#typing');
+    const form = document.querySelector('#chat-form');
+
+    function addMessage(text, user) {
+      const row = document.createElement('div'); row.className = 'message-row' + (user ? ' user' : '');
+      row.innerHTML = user ? `<div><div class="bubble"></div><div class="time">now</div></div>` : `<div class="mini-avatar">🔥</div><div><div class="bubble"></div><div class="time">now</div></div>`;
+      row.querySelector('.bubble').textContent = text;
+      messages.insertBefore(row, typing); messages.scrollTop = messages.scrollHeight;
+    }
+    let selectedHeat = 'mild';
+    let roastCount = 0;
+    const usedReplies = new Set();
+    function chooseReply(replies) {
+      let choices = replies.filter(reply => !usedReplies.has(reply));
+      if (!choices.length) { usedReplies.clear(); choices = replies; }
+      const reply = choices[Math.floor(Math.random() * choices.length)];
+      usedReplies.add(reply);
+      return reply;
+    }
+    function respond(text) {
+      const normalized = text.toLowerCase();
+      const match = responses.find(item => item.words.some(word => normalized.includes(word)));
+      const line = chooseReply(heatLines[selectedHeat]);
+      const roast = match ? chooseReply(match.replies) : chooseReply(fallback);
+      roastCount += 1;
+      return `${line} ${roast} (fresh roast #${roastCount})`;
+    }
+    function send(text) {
+      const clean = text.trim(); if (!clean) return;
+      addMessage(clean, true); input.value = ''; typing.classList.add('show'); messages.scrollTop = messages.scrollHeight;
+      window.setTimeout(() => { typing.classList.remove('show'); addMessage(respond(clean), false); }, 650);
+    }
+    form.addEventListener('submit', event => { event.preventDefault(); send(input.value); });
+    document.querySelectorAll('.quick').forEach(button => button.addEventListener('click', () => send(button.textContent)));
+    document.querySelectorAll('.heat').forEach(button => button.addEventListener('click', () => {
+      selectedHeat = button.dataset.heat;
+      document.querySelectorAll('.heat').forEach(option => option.classList.toggle('active', option === button));
+    }));
+    document.querySelector('#reset-btn').addEventListener('click', () => {
+      messages.querySelectorAll('.message-row').forEach(row => row.remove());
+      usedReplies.clear();
+      roastCount = 0;
+      addMessage('Fresh chat, fresh heat. What deserves a lovingly unnecessary roast today?', false);
+    });
+  </script>
+</body>
+</html>
